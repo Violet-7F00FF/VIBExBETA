@@ -36,7 +36,7 @@ const FONTS = {
     {n:'Josefin Sans',       url:G('Josefin Sans','300;400;600;700'), s:'"Josefin Sans"'},
     {n:'Unbounded',          url:G('Unbounded','300;400;600'), s:'"Unbounded"'},
     {n:'Syncopate',          url:G('Syncopate','400;700'), s:'"Syncopate"'},
-    {n:'Cormorant Garamond', url:G('Cormorant Garamond','400;500;600;700'), s:'"Cormorant Garamond"'},
+    {n:'Cormorant Garamond', url:'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap', s:'"Cormorant Garamond"'},
     {n:'Italiana',           url:G('Italiana'), s:'"Italiana"'},
     {n:'JetBrains Mono',     url:G('JetBrains Mono','300;400;600'), s:'"JetBrains Mono"'}
   ]
@@ -229,16 +229,16 @@ function frameYahwa(){
   </div>
   <a class="ab" href="index.html" title="HOME" style="top:52px;left:50%;margin-left:-36px;width:72px;height:72px">${ROSE_SVG(72,'var(--acc)')}</a>
   <div style="position:absolute;top:132px;left:72px;right:72px;display:flex;align-items:center;justify-content:space-between">
-    <span id="topLabel" data-lbl style="font-size:18px;font-style:italic;letter-spacing:.08em;color:var(--sub)"></span>
-    <span id="noLabel" style="font-size:15px;font-variant:small-caps;letter-spacing:.24em;color:var(--sub)">act <span id="tagLbl" data-lbl></span> · scene <span id="noNum"></span></span>
+    <span id="topLabel" data-lbl style="white-space:nowrap;font-size:18px;font-style:italic;letter-spacing:.08em;color:var(--sub)"></span>
+    <span id="noLabel" style="white-space:nowrap;font-size:15px;font-variant:small-caps;letter-spacing:.24em;color:var(--sub)">act <span id="tagLbl" data-lbl></span> · scene <span id="noNum"></span></span>
   </div>
   <div style="position:absolute;bottom:124px;left:72px;right:72px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;column-gap:16px">
-    <span style="font-size:16px;letter-spacing:.16em;color:var(--sub)"><b style="font-size:22px;font-weight:600;color:var(--R);letter-spacing:.04em">III</b> · <span id="ruin" data-lbl></span></span>
-    <span id="footR" data-lbl style="font-size:22px;font-style:italic;letter-spacing:.04em;color:var(--ink)"></span>
-    <span style="font-size:15px;font-variant:small-caps;letter-spacing:.22em;color:var(--sub);text-align:right">bloom <b id="hyb" data-lbl style="font-size:22px;font-weight:600;color:var(--L);letter-spacing:.04em"></b></span>
+    <span style="white-space:nowrap;font-size:16px;letter-spacing:.16em;color:var(--sub)"><b style="font-size:22px;font-weight:600;color:var(--R);letter-spacing:.04em">III</b> · <span id="ruin" data-lbl></span></span>
+    <span id="footR" data-lbl style="white-space:nowrap;font-size:22px;font-style:italic;letter-spacing:.04em;color:var(--ink)"></span>
+    <span style="white-space:nowrap;font-size:15px;font-variant:small-caps;letter-spacing:.22em;color:var(--sub);text-align:right">bloom <b id="hyb" data-lbl style="font-size:22px;font-weight:600;color:var(--L);letter-spacing:.04em"></b></span>
   </div>
   <div style="position:absolute;bottom:50px;left:72px;right:72px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:16px">
-    <div style="display:flex;align-items:center;gap:14px;min-width:0">${YA_CANDLE}<span id="footL" data-lbl style="font-size:17px;font-style:italic;letter-spacing:.06em;color:var(--sub)"></span></div>
+    <div style="display:flex;align-items:center;gap:14px;min-width:0">${YA_CANDLE}<span id="footL" data-lbl style="white-space:nowrap;font-size:17px;font-style:italic;letter-spacing:.06em;color:var(--sub)"></span></div>
     ${YA_VINE}
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px"><span style="width:28px;height:1px;background:var(--orn2)"></span><span id="pgNo" style="font-size:26px;font-style:italic;color:var(--ink)"></span><span style="width:28px;height:1px;background:var(--orn2)"></span></div>
   </div>`;
@@ -487,14 +487,61 @@ function loadScript(src){
   return new Promise((ok, no) => { if(window.htmlToImage) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 }
 /* 판을 이미지로 만들기: kind = 'png'(dataURL) | 'blob' */
+/* 이미지에 넣을 글꼴 준비: 판에 실제로 쓰인 글꼴·글자만 골라서 이미지 안에 직접 넣음
+   (전부 넣으려다 실패하면 기본 글꼴로 찍혀서 글자 폭이 달라지고 줄이 엉뚱하게 바뀌는 문제를 막음) */
+const fontData = new Map();
+function hitRange(ur, codes){
+  return ur.split(',').some(part => {
+    const m = part.trim().replace(/^U\+/i, '').split('-');
+    let lo, hi;
+    if(m[0].includes('?')){ lo = parseInt(m[0].replace(/\?/g, '0'), 16); hi = parseInt(m[0].replace(/\?/g, 'F'), 16); }
+    else { lo = parseInt(m[0], 16); hi = m[1] ? parseInt(m[1], 16) : lo; }
+    for(const c of codes) if(c >= lo && c <= hi) return true;
+    return false;
+  });
+}
+const toDataURL = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+async function buildFontCSS(root){
+  const codes = new Set();
+  for(const ch of (root.textContent || '')) codes.add(ch.codePointAt(0));
+  for(let c = 32; c < 127; c++) codes.add(c);
+  const fams = new Set();
+  [root, ...root.querySelectorAll('*')].forEach(el => getComputedStyle(el).fontFamily.split(',').forEach(f => fams.add(f.trim().replace(/^["']|["']$/g, '').toLowerCase())));
+  const jobs = [];
+  for(const sh of document.styleSheets){
+    let rules; try{ rules = sh.cssRules; }catch(e){ continue; }
+    if(!rules) continue;
+    for(const r of rules){
+      if(r.type !== 5) continue;
+      const st = r.style, fam = st.getPropertyValue('font-family').replace(/["']/g, '').trim();
+      if(!fams.has(fam.toLowerCase())) continue;
+      const ur = st.getPropertyValue('unicode-range');
+      if(ur && !hitRange(ur, codes)) continue;
+      const m = st.getPropertyValue('src').match(/url\(["']?([^"')]+)["']?\)/); if(!m) continue;
+      const url = new URL(m[1], sh.href || location.href).href;
+      jobs.push((async () => {
+        try{
+          if(!fontData.has(url)) fontData.set(url, await toDataURL(await (await fetch(url)).blob()));
+          return `@font-face{font-family:"${fam}";font-style:${st.getPropertyValue('font-style') || 'normal'};font-weight:${st.getPropertyValue('font-weight') || '400'};src:url(${fontData.get(url)});${ur ? 'unicode-range:' + ur + ';' : ''}}`;
+        }catch(e){ return ''; }
+      })());
+    }
+  }
+  return (await Promise.all(jobs)).join('\n');
+}
 async function makeImage(kind){
   const b = $('board'), [W,H] = SIZES[data.style.ratio];
   await loadScript('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js');
   if(document.fonts && document.fonts.ready) await document.fonts.ready;
   b.classList.add('cap');
-  const opt = {width:W, height:H, pixelRatio:data.style.px2 ? 2 : 1, style:{transform:'none'}, cacheBust:true};
+  const opt = {width:W, height:H, pixelRatio:data.style.px2 ? 2 : 1, style:{transform:'none'}};
   const fn = kind === 'blob' ? htmlToImage.toBlob : htmlToImage.toPng;
-  try{ try{ return await fn(b, opt); } catch(e){ return await fn(b, Object.assign({skipFonts:true}, opt)); } }
+  try{
+    let css = '';
+    try{ css = await buildFontCSS(b); }catch(e){}
+    if(css) opt.fontEmbedCSS = css;
+    try{ return await fn(b, opt); } catch(e){ return await fn(b, Object.assign({skipFonts:true}, opt)); }
+  }
   finally{ b.classList.remove('cap'); }
 }
 function fileName(){

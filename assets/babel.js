@@ -66,6 +66,7 @@ const PRESETS = [
 ];
 const SIZES = {'1:1':[1080,1080], '4:5':[1080,1350], '3:4':[1080,1440], '9:16':[1080,1920], '16:9':[1920,1080]};
 const BASE_STYLE = Object.assign({}, PRESETS[0].c, {
+  frame:'migdal', glow:false, acc:'#C9A86A', orn:'#8E7B5E',
   dots:true, fontBody:'Pretendard', fontFrame:'Outfit', ratio:'1:1', va:'center', ta:'left', autofit:true, px2:false,
   fs:24, fw:400, nw:600, lh:1.6, ls:0, w:940, rad:0, ts:1.1, tw:600, hl:.25, pg:0, g1:.3, g2:1.25, g3:1.5
 });
@@ -74,6 +75,35 @@ const DEF_STYLE = {
   chat:  Object.assign({}, BASE_STYLE, {fs:20, ts:1.5, tw:500, lh:1.7, w:900, g1:.15, g2:1.3, g3:1.2}),
   novel: Object.assign({}, BASE_STYLE, {fs:25, ts:1.05, lh:1.55, ls:-.03, indent:false, dropcap:false, showTag:true})
 };
+/* ---- 판 템플릿: 夜花 ---- */
+const FRAMES = [['migdal','MIGDAL BAVEL'],['yahwa','夜花']];
+const YAHWA_PRESETS = [
+  {n:'夜花',      c:{page:'#070507',bg:'#110B0F',dotc:'#241A21',ink:'#E9DFD9',sub:'#A8979F',mute:'#8E7F86',act:'#8E7F86',card:'#170F15',line:'#3A2C33',cL:'#C2324F',cR:'#3A8C88',acc:'#C9A86A',orn:'#8E7B5E'}},
+  {n:'와인 벨벳', c:{page:'#0B0407',bg:'#1A0A10',dotc:'#2E1520',ink:'#F0E2E2',sub:'#B9A0A6',mute:'#8E7078',act:'#9A7F86',card:'#22101A',line:'#4A2532',cL:'#E0566F',cR:'#4FA39C',acc:'#D9BF84',orn:'#9A7A62'}},
+  {n:'청록의 밤', c:{page:'#050A0B',bg:'#0B1112',dotc:'#18232A',ink:'#E3ECEA',sub:'#A3B3B1',mute:'#74888A',act:'#7F9494',card:'#121A1C',line:'#2A3A3C',cL:'#C2324F',cR:'#5AB8B0',acc:'#BFA978',orn:'#6E847C'}},
+  {n:'달빛 은',   c:{page:'#08090D',bg:'#12131A',dotc:'#20222C',ink:'#E6E8F0',sub:'#A7ABBA',mute:'#7C8092',act:'#868A9C',card:'#191B24',line:'#33364A',cL:'#C9405C',cR:'#8FB8C9',acc:'#C8C2DA',orn:'#8C8AA0'}},
+  {n:'흑백 판화', c:{page:'#050505',bg:'#101010',dotc:'#1E1E1E',ink:'#EDEDED',sub:'#A9A9A9',mute:'#7A7A7A',act:'#888888',card:'#181818',line:'#3A3A3A',cL:'#E8E8E8',cR:'#9A9A9A',acc:'#CFCFCF',orn:'#8A8A8A'}},
+  {n:'상아 원고', c:{page:'#E3DACE',bg:'#F4EEE6',dotc:'#E6DCCF',ink:'#2A2024',sub:'#6E5A60',mute:'#9A8A80',act:'#9A8A80',card:'#FFFDF9',line:'#D9CBBF',cL:'#A3203D',cR:'#2F7A77',acc:'#A8884A',orn:'#B39E7E'}}
+];
+const YAHWA_BASE = Object.assign({}, BASE_STYLE, YAHWA_PRESETS[0].c, {
+  frame:'yahwa', dots:false, glow:true, fontBody:'Noto Serif KR', fontFrame:'Cormorant Garamond',
+  fs:22, fw:400, nw:600, lh:1.75, ls:0, w:900, rad:0, ts:1.45, tw:600, g1:.2, g2:2.1, g3:1.3
+});
+const YAHWA_DEF = {
+  home:  Object.assign({}, YAHWA_BASE, {fs:24, tw:500}),
+  chat:  Object.assign({}, YAHWA_BASE, {fs:20, ts:1.5, lh:1.7, g1:.15, g2:1.3, g3:.6}),
+  novel: Object.assign({}, YAHWA_BASE, {indent:false, dropcap:false, showTag:true})
+};
+const YAHWA_SITE = {
+  left:'Mesmer, 메스머', leftSub:'黒瀬 幽真', right:'Vesper, 베스퍼', rightSub:'西 白夜',
+  top:'夜花 — a nocturne', footL:'Mesmer × Vesper', footR:'“ Blooms only at night. ”', ruin:'03:00 a.m.',
+  hybris:'87.4%', showEdit:true,
+  homeTitle:'夜花', homeSub:'소개 문구',
+  chatDesc:'대화 그대로. 말풍선으로 남긴 발췌.', novelDesc:'문장으로 다시 쓴 장면들. 소설 형식의 발췌.'
+};
+const defStyle = f => Object.assign({}, f === 'yahwa' ? YAHWA_DEF[MODE] : DEF_STYLE[MODE]);
+const defSite  = f => Object.assign({}, f === 'yahwa' ? YAHWA_SITE : DEF_SITE);
+const presetsFor = () => data.style.frame === 'yahwa' ? YAHWA_PRESETS : PRESETS;
 const DEF_SITE = {
   left:'VIBE, 바이브', leftSub:'AERO', right:'BETA, 베타', rightSub:'FULMEN',
   top:'MIGDAL BAVEL · GENESIS 11', footL:'MIGDAL BAVEL', footR:'ETERNAL, UNTIL RUIN.', ruin:'RUIN · 32.5364° N',
@@ -107,10 +137,23 @@ function normalize(){
     delete it.source; delete it.author;
     if(it.chara == null) it.chara = '';
   });
-  data.site  = Object.assign({}, DEF_SITE, data.site || {});
-  data.style = Object.assign({}, DEF_STYLE[MODE], data.style || {});
+  const fr = (data.style && data.style.frame) || 'migdal';
+  data.site  = Object.assign({}, defSite(fr), data.site || {});
+  data.style = Object.assign({}, defStyle(fr), data.style || {});
+  /* 다른 페이지에서 보내온 판 템플릿 전환 */
+  try{ const fk = 'migdal-bavel-framepush-' + MODE, fp = localStorage.getItem(fk);
+    if(fp){ localStorage.removeItem(fk); if(fp !== data.style.frame){ swapFrame(fp); data._pushed = 1; } } }catch(e){}
   if(!SIZES[data.style.ratio]) data.style.ratio = '1:1';
   if(!Array.isArray(data.items)) data.items = [];
+}
+/* 판 템플릿 바꾸기: 지금 판 템플릿의 색·글꼴·문구는 보관해 두고, 고른 템플릿의 것을 꺼내옴 */
+function swapFrame(f){
+  const cur = data.style.frame || 'migdal'; if(f === cur) return;
+  data.styles = data.styles || {}; data.sites = data.sites || {};
+  data.styles[cur] = clone(data.style); data.sites[cur] = clone(data.site);
+  const keepEdit = data.site.showEdit;
+  data.style = Object.assign({}, defStyle(f), data.styles[f] || {}); data.style.frame = f;
+  data.site  = Object.assign({}, defSite(f), data.sites[f] || {}); data.site.showEdit = keepEdit;
 }
 normalize();
 let idx = 0;
@@ -146,6 +189,79 @@ const COMPASS = `<svg width="44" height="44" viewBox="-30 -30 60 60" fill="none"
 const CHEV = d => `<svg width="12" height="12" viewBox="0 0 12 12"><path d="${d}" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>`;
 const STAR = SP('var(--mute)', 14);
 
+/* ------------------------------------------------------------------ 夜花 판 장식 */
+const ROSE_PATH = 'M252.9 490.3C251.8 489.1 251.4 482.7 251.0 462.6L250.5 436.5L226.5 435.9C205.2 435.4 201.7 435.1 195.5 433.1C167.1 423.9 146.0 399.2 142.5 370.8C141.0 359.1 143.2 358.0 166.7 358.0C203.9 358.1 219.4 362.8 237.1 379.7C243.5 385.9 245.4 387.1 247.7 386.8C250.5 386.5 250.5 386.5 250.5 326.0L250.5 265.5L239.5 264.3C200.5 259.7 172.5 243.5 161.0 218.8C154.3 204.4 153.8 196.8 157.5 171.4C160.3 152.4 162.5 124.6 161.8 116.2C161.4 111.2 160.9 110.3 157.2 107.1C149.9 100.7 147.6 94.7 150.0 88.5C151.8 83.8 162.2 69.0 168.7 62.0C180.1 49.7 192.2 42.0 205.8 38.5C211.6 37.1 212.6 37.0 217.5 38.5C226.5 41.1 228.5 40.6 239.5 33.4C263.4 17.9 268.3 16.8 281.2 24.7C293.6 32.2 294.5 32.6 309.6 36.3C339.9 43.8 349.5 50.8 350.7 66.3C351.2 72.3 351.4 72.7 354.8 74.6C359.4 77.0 363.0 82.3 363.0 86.7C363.0 88.5 360.8 98.8 358.0 109.5C351.9 133.3 351.5 142.1 355.5 170.0C356.9 179.6 358.1 188.8 358.4 190.5C358.6 192.2 358.4 196.4 357.9 200.0C353.0 235.3 321.9 258.9 273.0 264.3L261.5 265.6L261.5 296.0C261.5 326.5 261.5 326.5 264.1 326.8C266.1 327.0 268.1 325.6 273.6 320.2C291.5 302.7 306.0 298.0 342.5 298.0C365.1 298.0 365.1 298.0 367.5 300.5C370.5 303.4 370.6 306.3 368.4 316.3C363.5 338.7 346.7 359.5 325.8 368.9C313.7 374.4 308.4 375.3 284.0 375.9L261.5 376.5L261.0 432.6C260.5 491.7 260.5 492.0 256.0 492.0C255.0 492.0 253.6 491.3 252.9 490.3ZM249.8 421.1C250.9 406.2 236.2 384.6 218.9 375.5C207.3 369.4 202.4 368.6 176.0 368.6C149.1 368.5 150.3 367.8 153.4 380.2C157.7 397.1 169.5 412.2 184.0 419.3C196.5 425.4 199.7 425.9 226.0 425.7L249.5 425.5L249.8 421.1ZM312.5 364.5C335.3 359.7 353.8 341.2 358.7 318.5C361.1 307.3 362.5 308.0 337.3 308.0C322.0 308.0 313.4 308.5 308.5 309.5C288.3 313.7 271.0 329.2 264.3 348.9C262.1 355.2 261.3 363.9 262.7 365.3C264.0 366.7 305.3 366.0 312.5 364.5ZM290.5 252.5C309.1 248.3 323.1 241.7 333.0 232.3C348.5 217.8 351.3 202.6 345.6 165.0C341.7 138.6 341.9 135.8 350.0 105.3C352.4 96.5 354.0 88.4 353.8 86.3C353.5 82.5 353.5 82.5 348.8 82.2C344.7 81.9 342.4 82.7 333.6 87.0C314.8 96.1 301.9 100.1 282.7 102.6C276.7 103.4 271.4 104.3 270.9 104.6C269.0 105.7 270.2 114.8 274.5 131.6C282.8 163.6 281.2 170.8 257.9 209.5C252.3 218.8 246.8 229.1 245.8 232.3C244.0 238.2 243.3 252.9 244.8 254.4C246.0 255.8 282.9 254.3 290.5 252.5ZM234.2 245.6C234.6 241.7 235.9 235.6 237.1 231.8C238.3 228.1 239.0 224.0 238.7 222.8C238.5 221.5 237.4 217.6 236.5 214.0C234.2 205.5 234.2 191.4 236.5 174.0C238.4 159.2 238.1 149.3 235.6 145.5C233.5 142.3 227.9 139.6 209.1 132.5C200.6 129.4 190.3 125.3 186.2 123.4C177.9 119.6 173.5 119.1 172.2 121.7C171.7 122.7 171.0 129.3 170.7 136.5C170.3 143.7 168.9 157.2 167.5 166.5C162.2 202.7 165.0 217.3 179.9 232.0C191.4 243.3 214.5 253.2 228.5 252.7C233.5 252.5 233.5 252.5 234.2 245.6ZM258.2 193.5C267.4 177.5 269.0 172.0 269.0 156.7C269.0 146.0 268.6 143.1 265.1 129.6C262.9 121.3 260.9 112.9 260.6 110.9C260.0 107.7 259.4 107.1 255.2 105.5C245.8 101.9 238.8 95.9 237.3 90.2C234.9 80.3 254.9 68.3 263.0 74.8C267.6 78.5 263.0 83.0 254.5 83.0C247.8 83.0 247.0 83.6 247.0 88.5C247.0 92.7 247.1 92.9 252.2 95.4C258.4 98.5 264.1 98.7 269.3 96.1C271.3 95.1 276.4 93.9 280.7 93.5C293.0 92.4 293.0 92.3 293.0 83.8C293.0 74.2 290.6 70.4 281.8 66.1C272.2 61.4 262.7 59.7 248.5 60.3C234.7 60.9 228.6 62.6 223.5 67.5C220.5 70.2 220.0 71.4 220.0 75.1C220.0 79.7 223.8 124.1 224.5 127.5C224.8 128.7 227.2 130.7 230.7 132.5C246.1 140.5 248.9 149.1 245.5 177.5C244.0 190.4 243.6 204.2 244.7 205.4C245.1 205.8 246.8 206.0 248.4 205.8C251.0 205.5 252.1 204.2 258.2 193.5ZM213.7 121.3C214.1 120.4 213.4 109.8 212.2 97.7C209.7 71.9 210.1 69.9 219.1 61.5C235.0 46.6 209.5 41.1 188.4 54.8C180.5 60.0 169.4 71.8 163.1 81.5C154.1 95.7 156.0 99.8 176.3 109.8C199.2 121.2 212.2 125.2 213.7 121.3ZM316.7 85.5C338.4 77.3 341.0 75.1 341.0 64.6C341.0 55.1 336.3 52.1 312.2 45.9C295.2 41.6 289.8 39.5 280.1 33.2C269.3 26.2 263.6 27.2 244.7 39.3C237.4 43.9 236.9 44.5 237.2 47.4C237.5 50.5 237.5 50.5 250.5 50.6C278.7 50.9 300.0 63.3 302.5 81.0C302.9 83.5 303.3 86.1 303.6 86.8C304.2 88.7 309.4 88.2 316.7 85.5Z';
+const ROSE_SVG = (sz, color) => `<svg aria-hidden="true" width="${sz}" height="${sz}" viewBox="6 6 500 500" style="display:block"><path d="${ROSE_PATH}" fill="${color}" fill-rule="evenodd"/></svg>`;
+const ORN_L = '<span style="flex:1;height:1px;background:var(--orn2)"></span><span style="width:6px;height:6px;transform:rotate(45deg);border:1px solid var(--orn);flex:none"></span><span style="width:18px;height:1px;background:var(--orn2);flex:none"></span>';
+const ORN_R = '<span style="width:18px;height:1px;background:var(--orn2);flex:none"></span><span style="width:6px;height:6px;transform:rotate(45deg);border:1px solid var(--orn);flex:none"></span><span style="flex:1;height:1px;background:var(--orn2)"></span>';
+const YA_MOON = '<svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M19.5 4.2C13 4.6 8 10 8 16.5C8 23 13.3 28.2 19.8 28.2C22.6 28.2 25.2 27.2 27.2 25.5C26.4 25.7 25.5 25.8 24.6 25.8C18.6 25.8 13.8 21 13.8 15C13.8 10.4 16.1 6.4 19.5 4.2Z" style="stroke:var(--orn)" stroke-width="1.3" stroke-linejoin="round"/><path d="M24.5 8.2L25.3 10.4L27.5 11.2L25.3 12L24.5 14.2L23.7 12L21.5 11.2L23.7 10.4Z" style="fill:var(--orn)"/><circle cx="27.6" cy="17.4" r="0.9" style="fill:var(--orn)"/></svg>';
+const YA_CANDLE = '<svg aria-hidden="true" width="22" height="30" viewBox="0 0 22 30" fill="none" style="stroke:var(--sub)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2C8.6 5.2 8.4 7.6 11 9.4C13.6 7.6 13.4 5.2 11 2Z" style="fill:var(--sub)" fill-opacity="0.35"/><path d="M11 9.4V11"/><rect x="7.5" y="11" width="7" height="12" rx="0.8"/><path d="M8.5 14C9.5 14.8 10.5 13.8 11 15"/><path d="M3.5 23H18.5L16.5 27H5.5Z"/></svg>';
+const YA_VINE = '<svg aria-hidden="true" width="240" height="30" viewBox="0 0 240 30" fill="none" stroke-linecap="round"><path d="M4 15C40 7 70 23 120 15C170 7 200 23 236 15" style="stroke:var(--orn2)" stroke-width="1.1"/><path d="M46 13C42 5 34 4 30 6C33 11 40 14 46 13Z M88 17C92 25 100 26 104 24C101 19 94 16 88 17Z M152 13C148 5 140 4 136 6C139 11 146 14 152 13Z M194 17C198 25 206 26 210 24C207 19 200 16 194 17Z" fill="#3E5A47"/><circle cx="120" cy="15" r="3.2" style="fill:var(--orn)"/><circle cx="4" cy="15" r="2" style="fill:var(--orn2)"/><circle cx="236" cy="15" r="2" style="fill:var(--orn2)"/></svg>';
+function frameYahwa(){
+  const sq = pos => `<div style="position:absolute;${pos};width:10px;height:10px;border:1px solid var(--orn)"></div>`;
+  return `
+  <span style="position:absolute;left:30px;right:30px;top:22px;height:1px;background:var(--orn2)"></span>
+  <span style="position:absolute;left:30px;right:30px;bottom:22px;height:1px;background:var(--orn2)"></span>
+  <span style="position:absolute;top:30px;bottom:30px;left:22px;width:1px;background:var(--orn2)"></span>
+  <span style="position:absolute;top:30px;bottom:30px;right:22px;width:1px;background:var(--orn2)"></span>
+  <div style="position:absolute;left:30px;top:30px;right:30px;bottom:30px;border:1px solid var(--line2)"></div>
+  ${sq('left:17px;top:17px')}${sq('right:17px;top:17px')}${sq('left:17px;bottom:17px')}${sq('right:17px;bottom:17px')}
+  <div style="position:absolute;top:58px;left:72px;right:72px;display:grid;grid-template-columns:minmax(0,1fr) 132px minmax(0,1fr);align-items:center">
+    <div style="display:flex;align-items:center;gap:14px;min-width:0">
+      <div style="display:flex;flex-direction:column;gap:4px;flex:none">
+        <span class="ya-name" id="hL" data-lbl style="color:var(--L)"></span>
+        <span class="ya-kanji" id="hLs" data-lbl></span>
+      </div>${ORN_L}
+    </div>
+    <span></span>
+    <div style="display:flex;align-items:center;gap:14px;min-width:0">${ORN_R}
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none">
+        <span class="ya-name" id="hR" data-lbl style="color:var(--R)"></span>
+        <span class="ya-kanji" id="hRs" data-lbl style="margin-right:-0.32em;text-align:right"></span>
+      </div>
+    </div>
+  </div>
+  <a class="ab" href="index.html" title="HOME" style="top:52px;left:50%;margin-left:-36px;width:72px;height:72px">${ROSE_SVG(72,'var(--acc)')}</a>
+  <div style="position:absolute;top:132px;left:72px;right:72px;display:flex;align-items:center;justify-content:space-between">
+    <span id="topLabel" data-lbl style="font-size:18px;font-style:italic;letter-spacing:.08em;color:var(--sub)"></span>
+    <span id="noLabel" style="font-size:15px;font-variant:small-caps;letter-spacing:.24em;color:var(--sub)"></span>
+  </div>
+  <div style="position:absolute;top:186px;bottom:196px;left:72px;right:72px">
+    <div style="position:absolute;inset:0;border:1px solid var(--line);border-top:none"></div>
+    <span style="position:absolute;left:0;top:0;width:calc(50% - 28px);height:1px;background:var(--line)"></span>
+    <span style="position:absolute;right:0;top:0;width:calc(50% - 28px);height:1px;background:var(--line)"></span>
+    <div style="position:absolute;inset:7px;border:1px solid var(--line2);border-top:none"></div>
+    <span style="position:absolute;left:7px;top:7px;width:calc(50% - 35px);height:1px;background:var(--line2)"></span>
+    <span style="position:absolute;right:7px;top:7px;width:calc(50% - 35px);height:1px;background:var(--line2)"></span>
+    <div style="position:absolute;left:50%;top:-16px;margin-left:-16px;width:32px;height:32px">${YA_MOON}</div>
+  </div>
+  <div style="position:absolute;bottom:124px;left:72px;right:72px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;column-gap:16px">
+    <span style="font-size:16px;letter-spacing:.16em;color:var(--sub)"><b style="font-size:22px;font-weight:600;color:var(--R);letter-spacing:.04em">III</b> · <span id="ruin" data-lbl></span></span>
+    <span id="footR" data-lbl style="font-size:22px;font-style:italic;letter-spacing:.04em;color:var(--ink)"></span>
+    <span style="font-size:15px;font-variant:small-caps;letter-spacing:.22em;color:var(--sub);text-align:right">bloom <b id="hyb" data-lbl style="font-size:22px;font-weight:600;color:var(--L);letter-spacing:.04em"></b></span>
+  </div>
+  <div style="position:absolute;bottom:50px;left:72px;right:72px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:16px">
+    <div style="display:flex;align-items:center;gap:14px;min-width:0">${YA_CANDLE}<span id="footL" data-lbl style="font-size:17px;font-style:italic;letter-spacing:.06em;color:var(--sub)"></span></div>
+    ${YA_VINE}
+    <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px"><span style="width:28px;height:1px;background:var(--orn2)"></span><span id="pgNo" style="font-size:26px;font-style:italic;color:var(--ink)"></span><span style="width:28px;height:1px;background:var(--orn2)"></span></div>
+  </div>`;
+}
+function frameMigdal(){
+  return `
+  <div class="tp tpg"><div class="hs"><span class="dot" style="background:var(--L)"></span><span class="b" id="hL" data-lbl style="font-size:28px;color:var(--L)"></span><span class="m lbl" id="hLs" data-lbl></span><span class="ln"></span></div><span></span><div class="hs"><span class="ln"></span><span class="m lbl" id="hRs" data-lbl></span><span class="b" id="hR" data-lbl style="font-size:28px;color:var(--R)"></span><span class="dot" style="background:var(--R)"></span></div></div>
+  <a class="ab emb" href="index.html" title="HOME">${EMBLEM}</a>
+  <div class="row tp2">${PLUS}<span class="m lbl" id="topLabel" data-lbl></span>${BAR}<span class="mid"></span>${BAR}<span class="m lbl" id="noLabel"></span>${PLUS}</div>
+  <div class="g3 bt2"><div class="cl"><span class="ic">${SP('var(--L)')}</span><span class="m lbl" id="ruin" data-lbl></span></div><div class="cc"><span style="display:inline-block;transform:scale(1.35)"><span style="display:inline-flex;gap:8px">${MOONS}</span></span></div><div class="cr"><span class="m lbl">HYBRIS <b id="hyb" data-lbl style="color:var(--R);font-weight:600;font-size:20px"></b></span><span class="ic">${SP('var(--R)')}</span></div></div>
+  <div class="g3 bt"><div class="cl"><span class="ic">${COMPASS}</span><span class="m lbl" id="footL" data-lbl style="font-size:18px;color:var(--ink)"></span><span class="ln"></span></div><div class="cc"><span class="wave" style="display:inline-flex;align-items:center;gap:3px;height:32px">${WAVE}</span></div><div class="cr"><span class="ln"></span><span class="m lbl" id="footR" data-lbl style="font-size:18px;color:var(--ink)"></span><span class="ic">${TOWER(30)}</span></div></div>`;
+}
+function buildFrame(){
+  const f = data.style.frame === 'yahwa' ? 'yahwa' : 'migdal', b = $('board');
+  if(b.dataset.frame === f) return;
+  b.dataset.frame = f;
+  b.classList.remove('f-migdal','f-yahwa'); b.classList.add('f-' + f);
+  $('frame').innerHTML = f === 'yahwa' ? frameYahwa() : frameMigdal();
+  if(typeof live !== 'undefined' && live) setLive(true, true);
+}
 /* ------------------------------------------------------------------ frame (= 판) */
 function buildPage(){
   const other = MODE === 'chat' ? ['novel.html','NOVEL'] : ['chat.html','CHAT'];
@@ -165,12 +281,8 @@ function buildPage(){
        <a class="tb" href="${other[0]}">${other[1]} →</a>`;
   document.body.insertAdjacentHTML('afterbegin', `
 <div class="view" id="view"><div class="holder" id="holder"><div class="board" id="board">
-  <div class="tp tpg"><div class="hs"><span class="dot" style="background:var(--L)"></span><span class="b" id="hL" data-lbl style="font-size:28px;color:var(--L)"></span><span class="m lbl" id="hLs" data-lbl></span><span class="ln"></span></div><span></span><div class="hs"><span class="ln"></span><span class="m lbl" id="hRs" data-lbl></span><span class="b" id="hR" data-lbl style="font-size:28px;color:var(--R)"></span><span class="dot" style="background:var(--R)"></span></div></div>
-  <a class="ab emb" href="index.html" title="HOME">${EMBLEM}</a>
-  <div class="row tp2">${PLUS}<span class="m lbl" id="topLabel" data-lbl></span>${BAR}<span class="mid"></span>${BAR}<span class="m lbl" id="noLabel"></span>${PLUS}</div>
+  <div class="frame" id="frame"></div>
   <div class="stage" id="stage"><div class="content" id="content"></div></div>
-  <div class="g3 bt2"><div class="cl"><span class="ic">${SP('var(--L)')}</span><span class="m lbl" id="ruin" data-lbl></span></div><div class="cc"><span style="display:inline-block;transform:scale(1.35)"><span style="display:inline-flex;gap:8px">${MOONS}</span></span></div><div class="cr"><span class="m lbl">HYBRIS <b id="hyb" data-lbl style="color:var(--R);font-weight:600;font-size:20px"></b></span><span class="ic">${SP('var(--R)')}</span></div></div>
-  <div class="g3 bt"><div class="cl"><span class="ic">${COMPASS}</span><span class="m lbl" id="footL" data-lbl style="font-size:18px;color:var(--ink)"></span><span class="ln"></span></div><div class="cc"><span class="wave" style="display:inline-flex;align-items:center;gap:3px;height:32px">${WAVE}</span></div><div class="cr"><span class="ln"></span><span class="m lbl" id="footR" data-lbl style="font-size:18px;color:var(--ink)"></span><span class="ic">${TOWER(30)}</span></div></div>
 </div></div></div>
 <div class="bar" id="bar">${tools}</div>
 <div class="scrim" id="scrim"></div>
@@ -197,7 +309,11 @@ function applyStyle(){
   r.setProperty('--va', s.va === 'top' ? 'flex-start' : s.va === 'bottom' ? 'flex-end' : 'center');
   r.setProperty('--ta', s.ta); r.setProperty('--srcj', s.ta === 'center' ? 'center' : 'flex-start');
   const [W,H] = SIZES[s.ratio]; r.setProperty('--bw', W + 'px'); r.setProperty('--bh', H + 'px');
+  r.setProperty('--acc', s.acc || '#C9A86A'); r.setProperty('--orn', s.orn || '#8E7B5E');
+  if(s.frame === 'yahwa') loadFont({n:'Noto Serif JP', url:G('Noto Serif JP','400;500')});
+  buildFrame();
   $('board').classList.toggle('nodots', !s.dots);
+  $('board').classList.toggle('glow', !!s.glow);
   layout(); fit();
 }
 function layout(){
@@ -233,8 +349,11 @@ function fmt(s){
 }
 function speakerOf(key){
   const k = key.trim().toLowerCase();
-  if(k==='l' || names(data.site.left).map(x=>x.toLowerCase()).includes(k)) return 'L';
-  if(k==='r' || names(data.site.right).map(x=>x.toLowerCase()).includes(k)) return 'R';
+  /* 지금 템플릿 이름 + 다른 템플릿에 저장된 이름까지 모두 알아봄 (예: 夜花에서도 VIBE: 대사 → 왼쪽) */
+  const all = side => [data.site[side], DEF_SITE[side], YAHWA_SITE[side]].concat(Object.values(data.sites || {}).map(x => x && x[side]))
+    .reduce((a, v) => a.concat(names(v)), []).map(x => x.toLowerCase());
+  if(k==='l' || k==='왼쪽' || all('left').includes(k)) return 'L';
+  if(k==='r' || k==='오른쪽' || all('right').includes(k)) return 'R';
   if(['n','나레이션','내레이션','narration','지문'].includes(k)) return 'N';
   return null;
 }
@@ -285,17 +404,20 @@ function updateFrame(){
   T('hL', first(S.left)); T('hR', first(S.right)); T('hLs', S.leftSub); T('hRs', S.rightSub);
   T('topLabel', S.top); T('footL', S.footL); T('footR', S.footR); T('ruin', S.ruin);
   if(MODE === 'home'){
-    $('noLabel').textContent = 'INDEX · ARCHIVE';
+    $('noLabel').textContent = data.style.frame === 'yahwa' ? 'prologue' : 'INDEX · ARCHIVE';
     T('hyb', S.hybris);
     document.querySelectorAll('.mp').forEach((el,i) => el.classList.toggle('on', i===2));
   } else {
-    $('noLabel').textContent = `NO. ${pad(idx+1)}` + (val(it,'tag') ? ' · ' + val(it,'tag') : '');
+    $('noLabel').textContent = data.style.frame === 'yahwa'
+      ? `${val(it,'tag') || 'act i'} · scene ${pad(idx+1)}`
+      : `NO. ${pad(idx+1)}` + (val(it,'tag') ? ' · ' + val(it,'tag') : '');
     T('hyb', val(it,'hybris') || S.hybris);
     document.querySelectorAll('.mp').forEach((el,i) => el.classList.toggle('on', i === idx % 5));
     $('prev').disabled = idx <= 0; $('next').disabled = idx >= data.items.length - 1;
     $('cnt').innerHTML = `<b>${pad(Math.min(idx+1, data.items.length))}</b>&nbsp;/&nbsp;${pad(data.items.length)}`;
     $('menu').innerHTML = data.items.map((x,i) => `<button data-i="${i}" class="${i===idx?'cur':''}"><span class="n">NO. ${pad(i+1)}</span><span class="t">${esc(x.title||'(제목 없음)')}</span></button>`).join('');
   }
+  if($('pgNo')) $('pgNo').textContent = pad(MODE === 'home' ? 0 : idx + 1);
   const canEdit = S.showEdit || location.hash === '#edit';
   $('editBtn').style.display = $('liveBtn').style.display = canEdit ? '' : 'none';
   if(!canEdit && live) setLive(false);
@@ -351,7 +473,7 @@ function render(){
       const tag = b.who ? `<span class="tag">${esc(b.who==='L'?Ln:Rn)}</span>` : '';
       return `<p class="${pc.join(' ')} fade" ${del()}>${tag}${fmt(b.x)}</p>`;
     }).join('');
-    html = `${it.title?`<div class="tt fade">${esc(it.title)}</div>`:''}${it.sub?`<div class="st fade">${esc(it.sub)}</div>`:''}<div class="body">${body}</div>${srcLine(it)}`;
+    html = `${it.title?`<div class="tt fade">${esc(it.title)}</div>`:''}${it.sub?`<div class="st fade">${esc(it.sub)}</div>`:''}<div class="dv fade"><span></span><i></i></div><div class="body">${body}</div>${srcLine(it)}`;
   }
   c.className = cls; c.innerHTML = html;
   if(it && typeof it.html === 'string' && MODE !== 'home') refreshSrc(it);
@@ -430,6 +552,7 @@ const SLIDERS = [
   ['hl','형광펜 진하기',0,.6,.01,'']
 ];
 const GAPS = ['g1','g2','pg','g3','lh'];
+const COLORS_YA = [['acc','금색 포인트'],['orn','테두리 장식']];
 const COLORS = [
   ['cL','왼쪽 캐릭터'],['cR','오른쪽 캐릭터'],['bg','판 배경'],['dotc','판 점무늬'],
   ['card', MODE==='chat' ? '말풍선' : '카드·엠블럼'],['ink','본문 글자'],
@@ -508,6 +631,11 @@ function buildPanel(){
       ${content}
       ${tplTab}
       <div class="tab" data-tab="style">
+        <div class="sec"><div class="sh">판 템플릿</div>
+          <div class="seg" data-frame>${FRAMES.map(f => `<button data-v="${f[0]}" class="${(data.style.frame||'migdal')===f[0]?'on':''}">${f[1]}</button>`).join('')}</div>
+          <div class="help">템플릿마다 색·글꼴·이름·문구가 따로 저장돼요. 바꿨다가 돌아와도 그대로 있어요.</div>
+          <div class="btns"><button class="btn" id="framePushBtn">첫 화면·CHAT·NOVEL 모두 이 템플릿으로</button></div>
+        </div>
         <div class="sec"><div class="sh">판</div>
           ${SEGS.map(s => `<div class="f"><span>${s[1]}</span><div class="seg" data-seg="${s[0]}">${s[2].map(o => `<button data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('')}
           <label class="chk"><input type="checkbox" data-style="autofit"> 글이 길면 판에 맞게 글자 자동 축소</label>
@@ -517,11 +645,12 @@ function buildPanel(){
           <div class="btns"><button class="btn" id="gapReset">간격만 기본값으로</button></div>
         </div>
         <div class="sec"><div class="sh">색 테마</div>
-          <div class="presets">${PRESETS.map((p,i) => `<button class="pre" data-pre="${i}"><span class="sw"><i style="background:${p.c.bg}"></i><i style="background:${p.c.card}"></i><i style="background:${p.c.cL}"></i><i style="background:${p.c.cR}"></i><i style="background:${p.c.ink}"></i></span>${p.n}</button>`).join('')}</div>
+          <div class="presets">${presetsFor().map((p,i) => `<button class="pre" data-pre="${i}"><span class="sw"><i style="background:${p.c.bg}"></i><i style="background:${p.c.card}"></i><i style="background:${p.c.cL}"></i><i style="background:${p.c.cR}"></i><i style="background:${p.c.ink}"></i></span>${p.n}</button>`).join('')}</div>
         </div>
         <div class="sec"><div class="sh">색 하나씩</div>
-          <div class="colors">${COLORS.map(c => `<label class="cl-in"><input type="color" data-style="${c[0]}">${c[1]}<code data-hex="${c[0]}"></code></label>`).join('')}</div>
+          <div class="colors">${COLORS.concat(data.style.frame === 'yahwa' ? COLORS_YA : []).map(c => `<label class="cl-in"><input type="color" data-style="${c[0]}">${c[1]}<code data-hex="${c[0]}"></code></label>`).join('')}</div>
           <label class="chk"><input type="checkbox" data-style="dots"> 판 점무늬</label>
+          ${data.style.frame === 'yahwa' ? '<label class="chk"><input type="checkbox" data-style="glow"> 은은한 붉은 빛</label>' : ''}
         </div>
         <div class="sec"><div class="sh">폰트</div>
           <label class="f"><span>본문 (한글)</span><select data-style="fontBody">${fontOpts('ko', st.fontBody)}</select></label>
@@ -617,18 +746,23 @@ function wirePanel(){
     save(); applyStyle(); fillPanel();
     if(['indent','dropcap','showTag'].includes(k)) render();
   }));
+  P.querySelectorAll('[data-frame] button').forEach(b => b.onclick = () => setFrame(b.dataset.v));
+  $('framePushBtn').onclick = () => {
+    try{ ['home','chat','novel'].filter(m => m !== MODE).forEach(m => localStorage.setItem('migdal-bavel-framepush-' + m, data.style.frame)); toast('다른 페이지를 열면 이 템플릿으로 바뀌어요'); }
+    catch(e){ toast('이 브라우저에서는 보낼 수 없어요'); }
+  };
   P.querySelectorAll('[data-seg] button').forEach(b => b.onclick = () => {
     data.style[b.parentNode.dataset.seg] = b.dataset.v; save(); applyStyle(); fillPanel();
   });
   P.querySelectorAll('[data-site]').forEach(el => el.addEventListener('input', () => {
     data.site[el.dataset.site] = el.type === 'checkbox' ? el.checked : el.value; save(); render();
   }));
-  P.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { Object.assign(data.style, PRESETS[+b.dataset.pre].c); save(); applyStyle(); fillPanel(); });
+  P.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { Object.assign(data.style, presetsFor()[+b.dataset.pre].c); save(); applyStyle(); fillPanel(); });
   $('closeBtn').onclick = () => openPanel(false);
   $('pngBtn2').onclick = savePNG;
-  $('gapReset').onclick = () => { GAPS.forEach(k => data.style[k] = DEF_STYLE[MODE][k]); save(); applyStyle(); fillPanel(); toast('간격을 기본값으로 되돌렸어요'); };
+  $('gapReset').onclick = () => { const d = defStyle(data.style.frame); GAPS.forEach(k => data.style[k] = d[k]); save(); applyStyle(); fillPanel(); toast('간격을 기본값으로 되돌렸어요'); };
   $('copyBtn2').onclick = () => copyImage(false);
-  confirmBtn($('styleReset'), '한 번 더 누르면 되돌려요', () => { data.style = Object.assign({}, DEF_STYLE[MODE]); save(); applyStyle(); render(); fillPanel(); toast('스타일을 기본값으로 되돌렸어요'); });
+  confirmBtn($('styleReset'), '한 번 더 누르면 되돌려요', () => { data.style = defStyle(data.style.frame); save(); applyStyle(); render(); fillPanel(); toast('스타일을 기본값으로 되돌렸어요'); });
 
   if(MODE !== 'home'){
     $('addBtn').onclick = () => { data.items.push(newItem()); save(); go(data.items.length-1); P.querySelector('[data-item=log]').focus(); };
@@ -733,7 +867,7 @@ function fbarHTML(){
   </div>`;
 }
 
-function setLive(v){
+function setLive(v, quiet){
   live = v;
   document.body.classList.toggle('live', v);
   $('liveBtn').classList.toggle('on', v);
@@ -744,7 +878,7 @@ function setLive(v){
     else el.contentEditable = 'false';
   });
   if(!v){ hideBar(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
-  else toast('글자를 클릭해서 바로 쓰고, 드래그하면 서식을 바꿀 수 있어요');
+  else if(!quiet) toast('글자를 클릭해서 바로 쓰고, 드래그하면 서식을 바꿀 수 있어요');
 }
 
 function commit(){
@@ -906,20 +1040,20 @@ function wireLive(){
   fb.querySelectorAll('[data-sz]').forEach(b => b.onclick = () => { const cur = +$('fbSize').value || 12; const steps = [6,7,8,9,10,10.5,11,12,13,14,16,18,20,22,24,26,28,32,36,40,48,54,60,72,96]; const d = +b.dataset.sz; const nx = d > 0 ? (steps.find(x => x > cur) || cur + 4) : ([...steps].reverse().find(x => x < cur) || Math.max(4, cur - 1)); setPt(nx); });
   $('fbWeight').addEventListener('change', e => { if(e.target.value) styleSel({'font-weight': e.target.value}); });
 
-  /* 프레임 라벨 직접 수정 */
+  /* 프레임 라벨 직접 수정 (판 템플릿이 바뀌어도 되도록 판에 한 번만 연결) */
   const LBL = {hL:'left', hR:'right', hLs:'leftSub', hRs:'rightSub', topLabel:'top', footL:'footL', footR:'footR', ruin:'ruin'};
-  document.querySelectorAll('[data-lbl]').forEach(el => {
-    el.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); el.blur(); } });
-    el.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\n/g,' ')); });
-    el.addEventListener('input', () => {
-      const v = el.textContent, k = LBL[el.id];
-      if(el.id === 'hyb'){ const it = data.items[idx]; if(MODE === 'home' || !it) data.site.hybris = v; else if(data.lock.hybris) data.tpl.hybris = v; else it.hybris = v; }
-      else if(k === 'left' || k === 'right'){ const arr = names(data.site[k]); arr[0] = v.trim(); data.site[k] = arr.join(', '); }
-      else data.site[k] = v;
-      save();
-      if(MODE === 'chat' && (k === 'left' || k === 'right' || k === 'leftSub' || k === 'rightSub') && typeof (data.items[idx]||{}).html !== 'string') render();
-      if($('panel').classList.contains('on')) fillPanel();
-    });
+  const board = $('board'), isLbl = el => el && el.dataset && el.dataset.lbl !== undefined && el.hasAttribute('data-lbl');
+  board.addEventListener('keydown', e => { if(isLbl(e.target) && e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
+  board.addEventListener('paste', e => { if(!isLbl(e.target)) return; e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\n/g,' ')); });
+  board.addEventListener('input', e => {
+    const el = e.target; if(!isLbl(el)) return;
+    const v = el.textContent, k = LBL[el.id];
+    if(el.id === 'hyb'){ const it = data.items[idx]; if(MODE === 'home' || !it) data.site.hybris = v; else if(data.lock.hybris) data.tpl.hybris = v; else it.hybris = v; }
+    else if(k === 'left' || k === 'right'){ const arr = names(data.site[k]); arr[0] = v.trim(); data.site[k] = arr.join(', '); }
+    else if(k) data.site[k] = v;
+    save();
+    if(MODE === 'chat' && (k === 'left' || k === 'right' || k === 'leftSub' || k === 'rightSub') && typeof (data.items[idx]||{}).html !== 'string') render();
+    if($('panel').classList.contains('on')) fillPanel();
   });
 }
 function hlCss(c){ return c ? `linear-gradient(transparent 56%, color-mix(in srgb, ${c} 45%, transparent) 56%)` : 'none'; }
@@ -953,7 +1087,11 @@ function applyTpl(t, asNew){
   } else if(t.item){
     const it = data.items[idx]; if(it){ Object.assign(it, clone(t.item)); if(!('html' in t.item) && 'log' in t.item) delete it.html; }
   }
-  if(t.style) data.style = Object.assign({}, DEF_STYLE[MODE], clone(t.style));
+  if(t.style){
+    const tf = t.style.frame || 'migdal'; if(tf !== data.style.frame) swapFrame(tf);
+    data.style = Object.assign({}, defStyle(tf), clone(t.style)); data.style.frame = tf;
+    buildPanel();
+  }
   save(); applyStyle(); rerenderKeep(); fillPanel(); renderTplList();
   toast(asNew ? `‘${t.name}’으로 새 판을 만들었어요` : `‘${t.name}’ 적용했어요`);
 }
@@ -1040,6 +1178,14 @@ function wireGrid(){
     idx = data.items.indexOf(cur); save(); from = null; openGrid(); toast('순서를 바꿨어요');
   });
   window.addEventListener('resize', () => { if($('gridv').classList.contains('on')) scaleGrid(); });
+}
+function setFrame(f){
+  if(f === data.style.frame) return;
+  const tab = ($('panel').querySelector('.tabs button.on') || {}).dataset;
+  swapFrame(f); save(); applyStyle(); render();
+  buildPanel(); fillPanel();
+  if(tab && tab.go){ const b = $('panel').querySelector(`.tabs [data-go="${tab.go}"]`); if(b) b.click(); }
+  toast((FRAMES.find(x => x[0] === f) || [,''])[1] + ' 템플릿으로 바꿨어요');
 }
 function rerenderKeep(){ const y = idx; render(); idx = y; }
 function go(i){ if(i < 0 || i >= data.items.length) return; idx = i; render(); if($('panel').classList.contains('on')) fillPanel(); }

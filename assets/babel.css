@@ -300,3 +300,47 @@ body.live .livehint{display:block;}
 .gadd .gthumb{background:transparent;box-shadow:none;border:1.5px dashed rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;}
 .gadd .gthumb span{font-size:14px;color:#8A909C;}
 .gadd:hover .gthumb{border-color:#3A3F4B;box-shadow:none;}
+
+/* ================================================================
+   판 템플릿 · 夜花
+   ================================================================ */
+.frame{position:absolute;inset:0;}
+.board.f-yahwa{--orn2:color-mix(in srgb,var(--orn) 55%,transparent);--line2:color-mix(in srgb,var(--line) 62%,transparent);}
+.board.f-yahwa.glow{background-size:auto;background-image:
+  radial-gradient(ellipse 75% 60% at 0% 0%, rgba(112,16,38,.34) 0%, rgba(80,10,28,.12) 45%, transparent 72%),
+  radial-gradient(ellipse 75% 60% at 100% 100%, rgba(112,16,38,.30) 0%, rgba(80,10,28,.10) 45%, transparent 72%),
+  linear-gradient(180deg, rgba(60,8,22,.18) 0%, transparent 30%, transparent 70%, rgba(60,8,22,.22) 100%),
+  radial-gradient(ellipse 110% 95% at 50% 50%, transparent 58%, rgba(0,0,0,.5) 100%);}
+.f-yahwa .ya-name{font-family:var(--ff);font-size:38px;font-style:italic;font-weight:600;letter-spacing:.04em;line-height:1;white-space:nowrap;}
+.f-yahwa .ya-kanji{font-family:'Noto Serif JP',var(--fb);font-size:13px;letter-spacing:.32em;color:var(--sub);white-space:nowrap;}
+.f-yahwa .stage{top:186px;bottom:196px;left:72px;right:72px;padding:0 52px;}
+
+/* 소설 */
+.dv{display:none;}
+.f-yahwa .dv{display:flex;align-items:center;gap:8px;margin:calc(var(--g2) / 2) 0;}
+.f-yahwa .dv span{width:64px;height:1px;background:var(--acc);}
+.f-yahwa .dv i{width:5px;height:5px;transform:rotate(45deg);background:var(--acc);}
+.f-yahwa .nv.center .dv,.f-yahwa .nv[style*="center"] .dv{justify-content:center;}
+.f-yahwa .nv .dv + .body{margin-top:0;}
+.f-yahwa .nv .st{font-family:var(--ff);font-style:italic;font-weight:400;font-size:1.09em;letter-spacing:.02em;}
+.f-yahwa .src{font-size:.64em;margin-top:calc(var(--g3) / .64);}
+.f-yahwa .src .dash{background:var(--orn);}
+.f-yahwa .src .vb{background:var(--orn2);}
+.f-yahwa .src .sl{color:var(--orn2);}
+.f-yahwa .src .a{font-family:var(--fb);text-transform:none;letter-spacing:.04em;}
+
+/* 채팅 */
+.f-yahwa .exh .k{font-variant:small-caps;text-transform:lowercase;font-size:.72em;letter-spacing:.26em;}
+.f-yahwa .who .dot{display:none;}
+.f-yahwa .who b{font-family:var(--ff);font-style:italic;text-transform:none;letter-spacing:0;font-size:1.1em;}
+.f-yahwa .who span{font-family:'Noto Serif JP',var(--fb);text-transform:none;font-size:.55em;letter-spacing:.24em;}
+.f-yahwa .msg.L .card,.f-yahwa .msg.R .card{border:1px solid var(--line);border-radius:18px 18px 18px 4px;}
+.f-yahwa .msg.R .card{border-radius:18px 18px 4px 18px;}
+.f-yahwa .card::after{display:none;}
+.f-yahwa .nar::before{display:none;}
+.f-yahwa .nar{font-style:italic;}
+
+/* 첫 화면 */
+.f-yahwa .home h1{font-style:italic;text-transform:none;letter-spacing:.12em;}
+.f-yahwa .door{border-top-width:1px;border-radius:2px;}
+.f-yahwa .door .kk{font-style:italic;letter-spacing:.08em;}

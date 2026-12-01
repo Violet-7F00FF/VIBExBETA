@@ -232,15 +232,6 @@ function frameYahwa(){
     <span id="topLabel" data-lbl style="font-size:18px;font-style:italic;letter-spacing:.08em;color:var(--sub)"></span>
     <span id="noLabel" style="font-size:15px;font-variant:small-caps;letter-spacing:.24em;color:var(--sub)">act <span id="tagLbl" data-lbl></span> · scene <span id="noNum"></span></span>
   </div>
-  <div style="position:absolute;top:186px;bottom:196px;left:72px;right:72px">
-    <div style="position:absolute;inset:0;border:1px solid var(--line);border-top:none"></div>
-    <span style="position:absolute;left:0;top:0;width:calc(50% - 28px);height:1px;background:var(--line)"></span>
-    <span style="position:absolute;right:0;top:0;width:calc(50% - 28px);height:1px;background:var(--line)"></span>
-    <div style="position:absolute;inset:7px;border:1px solid var(--line2);border-top:none"></div>
-    <span style="position:absolute;left:7px;top:7px;width:calc(50% - 35px);height:1px;background:var(--line2)"></span>
-    <span style="position:absolute;right:7px;top:7px;width:calc(50% - 35px);height:1px;background:var(--line2)"></span>
-    <div style="position:absolute;left:50%;top:-16px;margin-left:-16px;width:32px;height:32px">${YA_MOON}</div>
-  </div>
   <div style="position:absolute;bottom:124px;left:72px;right:72px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;column-gap:16px">
     <span style="font-size:16px;letter-spacing:.16em;color:var(--sub)"><b style="font-size:22px;font-weight:600;color:var(--R);letter-spacing:.04em">III</b> · <span id="ruin" data-lbl></span></span>
     <span id="footR" data-lbl style="font-size:22px;font-style:italic;letter-spacing:.04em;color:var(--ink)"></span>
@@ -295,7 +286,7 @@ function buildPage(){
 <aside class="panel" id="panel" aria-hidden="true"></aside>
 <div class="shot" id="shot"><img id="shotImg" alt=""><p>안 되면 이미지를 우클릭하거나 길게 눌러서 저장·복사할 수 있어요.</p><div class="btns"><a class="btn pri" id="shotDl" download style="display:inline-flex;align-items:center">다운로드</a><button class="btn pri" id="shotCopy">이미지 복사</button><button class="btn" id="shotClose">닫기</button></div></div>
 <div class="toast" id="toast"></div>
-<div class="gridv" id="gridv"><div class="gh"><span class="t">ALL BOARDS</span><span class="gc-n" id="gridN"></span><span style="flex:1"></span><span class="gtip">클릭하면 그 판으로 · 끌어서 순서 바꾸기</span><button class="x" id="gridClose" aria-label="닫기">${CHEV('M2 2L10 10M10 2L2 10')}</button></div><div class="gg" id="gridG"></div></div>
+<div class="gridv" id="gridv"><div class="gh"><span class="t">ALL BOARDS</span><span class="gc-n" id="gridN"></span><span style="flex:1"></span><span class="gtip">클릭하면 그 판으로 · 끌어서 순서 바꾸기 · ✕ 두 번 누르면 삭제</span><button class="x" id="gridClose" aria-label="닫기">${CHEV('M2 2L10 10M10 2L2 10')}</button></div><div class="gg" id="gridG"></div></div>
 <div class="livehint">직접 편집 중 — 글자를 클릭해서 쓰고, 드래그하면 서식 툴바가 떠요</div>
 ${fbarHTML()}`);
 }
@@ -1155,7 +1146,7 @@ function openGrid(){
     cl.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
     cl.classList.add('cap'); cl.style.transform = '';
     const cell = document.createElement('div'); cell.className = 'gcell' + (i === keep ? ' cur' : ''); cell.dataset.i = i; cell.draggable = true;
-    cell.innerHTML = `<div class="gthumb"></div><div class="glab"><b>NO. ${pad(i+1)}</b><span>${esc(it.title || '(제목 없음)')}</span></div>`;
+    cell.innerHTML = `<div class="gthumb"><button class="gdel" data-del="${i}" title="이 판 삭제" aria-label="${pad(i+1)}번 판 삭제">✕</button></div><div class="glab"><b>NO. ${pad(i+1)}</b><span>${esc(it.title || '(제목 없음)')}</span></div>`;
     cell.firstChild.appendChild(cl); g.appendChild(cell);
   });
   const add = document.createElement('div'); add.className = 'gcell gadd'; add.innerHTML = `<div class="gthumb"><span>+ 새 판</span></div><div class="glab"><b>&nbsp;</b></div>`; g.appendChild(add);
@@ -1172,6 +1163,21 @@ function wireGrid(){
   const g = $('gridG'); let from = null;
   $('gridBtn').onclick = openGrid; $('gridClose').onclick = closeGrid;
   g.addEventListener('click', e => {
+    const del = e.target.closest('.gdel');
+    if(del){
+      e.stopPropagation();
+      if(del.dataset.arm !== '1'){
+        g.querySelectorAll('.gdel[data-arm="1"]').forEach(x => { x.dataset.arm = ''; x.textContent = '✕'; });
+        del.dataset.arm = '1'; del.textContent = '한 번 더 누르면 삭제';
+        setTimeout(() => { if(del.isConnected){ del.dataset.arm = ''; del.textContent = '✕'; } }, 2500);
+        return;
+      }
+      const i = +del.dataset.del, cur = data.items[idx];
+      data.items.splice(i, 1);
+      idx = cur && data.items.includes(cur) ? data.items.indexOf(cur) : Math.max(0, Math.min(i, data.items.length - 1));
+      save(); openGrid(); toast('판을 삭제했어요');
+      return;
+    }
     const c = e.target.closest('.gcell'); if(!c) return;
     if(c.classList.contains('gadd')){ data.items.push(newItem()); save(); closeGrid(); go(data.items.length - 1); return; }
     closeGrid(); go(+c.dataset.i);

@@ -344,3 +344,10 @@ body.live .livehint{display:block;}
 .f-yahwa .home h1{font-style:italic;text-transform:none;letter-spacing:.12em;}
 .f-yahwa .door{border-top-width:1px;border-radius:2px;}
 .f-yahwa .door .kk{font-style:italic;letter-spacing:.08em;}
+
+/* 모아보기: 판 삭제 버튼 */
+.gdel{position:absolute;top:8px;right:8px;z-index:3;min-width:30px;height:30px;padding:0 9px;border-radius:15px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.92);color:#3A3F4B;font-family:"Noto Sans KR",sans-serif;font-size:12.5px;cursor:pointer;opacity:0;transition:opacity .15s,background .15s;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+.gcell:hover .gdel,.gdel:focus-visible,.gdel[data-arm="1"]{opacity:1;}
+.gdel:hover{background:#fff;}
+.gdel[data-arm="1"]{background:#D9534F;border-color:#D9534F;color:#fff;}
+@media (hover:none){ .gdel{opacity:1;} }

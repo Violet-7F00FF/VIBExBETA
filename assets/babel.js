@@ -147,6 +147,12 @@ function normalize(){
   if(!Array.isArray(data.items)) data.items = [];
 }
 /* 판 템플릿 바꾸기: 지금 판 템플릿의 색·글꼴·문구는 보관해 두고, 고른 템플릿의 것을 꺼내옴 */
+/* 판마다 템플릿이 따로: 예전에 만든 판(템플릿 표시 없음)은 MIGDAL BAVEL */
+function curFrame(){
+  if(MODE === 'home') return data.style.frame || 'migdal';
+  const it = data.items[idx]; return (it && it.frame) || 'migdal';
+}
+function ensureFrame(){ const f = curFrame(); if(f !== (data.style.frame || 'migdal')){ swapFrame(f); return true; } return false; }
 function swapFrame(f){
   const cur = data.style.frame || 'migdal'; if(f === cur) return;
   data.styles = data.styles || {}; data.sites = data.sites || {};
@@ -162,7 +168,7 @@ if(data._pushed) save();
 /* 고정(잠금)된 항목은 템플릿 값을, 아니면 판의 값을 씀 */
 const val = (it, k) => String((LOCKABLE.includes(k) && data.lock[k]) ? (data.tpl[k] || '') : ((it && it[k]) || ''));
 const newItem = () => {
-  const t = data.tpl, base = {title:t.title||'', sub:t.sub||'', tag:t.tag||'', hybris:t.hybris||'', genre:t.genre||'', chara:t.chara||'', maker:t.maker||'', log:t.log||''};
+  const t = data.tpl, base = {frame:data.style.frame || 'migdal', act:'i', title:t.title||'', sub:t.sub||'', tag:t.tag||'', hybris:t.hybris||'', genre:t.genre||'', chara:t.chara||'', maker:t.maker||'', log:t.log||''};
   const d = (data.tpls || []).find(x => x.id === data.tplDefault);
   return d && d.item ? Object.assign(base, clone(d.item)) : base;
 };
@@ -224,7 +230,7 @@ function frameYahwa(){
   <a class="ab" href="index.html" title="HOME" style="top:52px;left:50%;margin-left:-36px;width:72px;height:72px">${ROSE_SVG(72,'var(--acc)')}</a>
   <div style="position:absolute;top:132px;left:72px;right:72px;display:flex;align-items:center;justify-content:space-between">
     <span id="topLabel" data-lbl style="font-size:18px;font-style:italic;letter-spacing:.08em;color:var(--sub)"></span>
-    <span id="noLabel" style="font-size:15px;font-variant:small-caps;letter-spacing:.24em;color:var(--sub)"></span>
+    <span id="noLabel" style="font-size:15px;font-variant:small-caps;letter-spacing:.24em;color:var(--sub)">act <span id="tagLbl" data-lbl></span> · scene <span id="noNum"></span></span>
   </div>
   <div style="position:absolute;top:186px;bottom:196px;left:72px;right:72px">
     <div style="position:absolute;inset:0;border:1px solid var(--line);border-top:none"></div>
@@ -250,14 +256,14 @@ function frameMigdal(){
   return `
   <div class="tp tpg"><div class="hs"><span class="dot" style="background:var(--L)"></span><span class="b" id="hL" data-lbl style="font-size:28px;color:var(--L)"></span><span class="m lbl" id="hLs" data-lbl></span><span class="ln"></span></div><span></span><div class="hs"><span class="ln"></span><span class="m lbl" id="hRs" data-lbl></span><span class="b" id="hR" data-lbl style="font-size:28px;color:var(--R)"></span><span class="dot" style="background:var(--R)"></span></div></div>
   <a class="ab emb" href="index.html" title="HOME">${EMBLEM}</a>
-  <div class="row tp2">${PLUS}<span class="m lbl" id="topLabel" data-lbl></span>${BAR}<span class="mid"></span>${BAR}<span class="m lbl" id="noLabel"></span>${PLUS}</div>
+  <div class="row tp2">${PLUS}<span class="m lbl" id="topLabel" data-lbl></span>${BAR}<span class="mid"></span>${BAR}<span class="m lbl" id="noLabel"><span id="noNum"></span><span id="tagLbl" data-lbl></span></span>${PLUS}</div>
   <div class="g3 bt2"><div class="cl"><span class="ic">${SP('var(--L)')}</span><span class="m lbl" id="ruin" data-lbl></span></div><div class="cc"><span style="display:inline-block;transform:scale(1.35)"><span style="display:inline-flex;gap:8px">${MOONS}</span></span></div><div class="cr"><span class="m lbl">HYBRIS <b id="hyb" data-lbl style="color:var(--R);font-weight:600;font-size:20px"></b></span><span class="ic">${SP('var(--R)')}</span></div></div>
   <div class="g3 bt"><div class="cl"><span class="ic">${COMPASS}</span><span class="m lbl" id="footL" data-lbl style="font-size:18px;color:var(--ink)"></span><span class="ln"></span></div><div class="cc"><span class="wave" style="display:inline-flex;align-items:center;gap:3px;height:32px">${WAVE}</span></div><div class="cr"><span class="ln"></span><span class="m lbl" id="footR" data-lbl style="font-size:18px;color:var(--ink)"></span><span class="ic">${TOWER(30)}</span></div></div>`;
 }
 function buildFrame(){
   const f = data.style.frame === 'yahwa' ? 'yahwa' : 'migdal', b = $('board');
-  if(b.dataset.frame === f) return;
-  b.dataset.frame = f;
+  if(b.dataset.fr === f) return;
+  b.dataset.fr = f;
   b.classList.remove('f-migdal','f-yahwa'); b.classList.add('f-' + f);
   $('frame').innerHTML = f === 'yahwa' ? frameYahwa() : frameMigdal();
   if(typeof live !== 'undefined' && live) setLive(true, true);
@@ -296,7 +302,8 @@ ${fbarHTML()}`);
 
 /* ------------------------------------------------------------------ style */
 function applyStyle(){
-  const s = data.style, r = document.documentElement.style;
+  const s = data.style, R0 = document.documentElement.style, B0 = $('board').style;
+  const r = {setProperty: (k, v) => { R0.setProperty(k, v); B0.setProperty(k, v); }};
   const fb = fontBy('ko', s.fontBody), fe = fontBy('en', s.fontFrame);
   loadFont(fb); loadFont(fe);
   ['page','bg','dotc','ink','sub','mute','act','card','line'].forEach(k => r.setProperty('--' + k, s[k]));
@@ -408,9 +415,8 @@ function updateFrame(){
     T('hyb', S.hybris);
     document.querySelectorAll('.mp').forEach((el,i) => el.classList.toggle('on', i===2));
   } else {
-    $('noLabel').textContent = data.style.frame === 'yahwa'
-      ? `${val(it,'tag') || 'act i'} · scene ${pad(idx+1)}`
-      : `NO. ${pad(idx+1)}` + (val(it,'tag') ? ' · ' + val(it,'tag') : '');
+    if(data.style.frame === 'yahwa'){ T('tagLbl', (it && it.act) || 'i'); $('noNum').textContent = pad(idx+1); }
+    else { const tg = val(it,'tag'); $('noNum').textContent = `NO. ${pad(idx+1)}` + (tg || document.activeElement === $('tagLbl') ? ' · ' : ''); T('tagLbl', tg); }
     T('hyb', val(it,'hybris') || S.hybris);
     document.querySelectorAll('.mp').forEach((el,i) => el.classList.toggle('on', i === idx % 5));
     $('prev').disabled = idx <= 0; $('next').disabled = idx >= data.items.length - 1;
@@ -427,6 +433,7 @@ function updateFrame(){
 function render(){
   if(idx >= data.items.length) idx = data.items.length - 1;
   if(idx < 0) idx = 0;
+  if(ensureFrame()){ applyStyle(); if(!gridBusy && $('panel').classList.contains('on')){ buildPanel(); fillPanel(); } }
   updateFrame();
   const S = data.site, st = data.style, it = data.items[idx], c = $('content');
   let d = 0; const del = () => `style="animation-delay:${Math.min(d++ * .05, 1).toFixed(2)}s"`;
@@ -449,7 +456,7 @@ function render(){
   } else if(MODE === 'chat'){
     cls += ' ch';
     const blocks = parseChat(it.log), Ln = first(S.left), Rn = first(S.right);
-    html = `<div class="exh fade"><div class="k">EXCERPT · NO. ${pad(idx+1)}${val(it,'tag') ? ' · ' + esc(val(it,'tag')) : ''}</div>${it.title?`<div class="tt">${esc(it.title)}</div>`:''}${it.sub?`<div class="st">${esc(it.sub)}</div>`:''}</div>` +
+    html = `<div class="exh fade"><div class="k">${st.frame === 'yahwa' ? `act ${esc(it.act || 'i')} · scene ${pad(idx+1)}` : `EXCERPT · NO. ${pad(idx+1)}${val(it,'tag') ? ' · ' + esc(val(it,'tag')) : ''}`}</div>${it.title?`<div class="tt">${esc(it.title)}</div>`:''}${it.sub?`<div class="st">${esc(it.sub)}</div>`:''}</div>` +
       blocks.map(b => {
         if(b.t === 'hr') return `<div class="hr fade" ${del()}><span class="ln"></span>${STAR}<span class="ln"></span></div>`;
         const ps = b.p.map(p => `<p>${fmt(p)}</p>`).join('');
@@ -611,7 +618,7 @@ function buildPanel(){
       <div class="sec"><div class="sh">이 판</div>
         <div class="two"><label class="f"><span>제목</span><input type="text" data-item="title"></label>
         <label class="f"><span>부제</span><input type="text" data-item="sub"></label>
-        <label class="f"><span>태그 (상단 NO. 옆)</span><input type="text" data-item="tag"></label>
+        ${data.style.frame === 'yahwa' ? '<label class="f"><span>ACT 숫자 (scene 옆)</span><input type="text" data-item="act"></label>' : '<label class="f"><span>태그 (상단 NO. 옆)</span><input type="text" data-item="tag"></label>'}
         <label class="f"><span>HYBRIS 수치</span><input type="text" data-item="hybris"></label>
         <label class="f"><span>장르</span><input type="text" data-item="genre"></label>
         <label class="f"><span>캐릭터</span><input type="text" data-item="chara"></label>
@@ -632,9 +639,9 @@ function buildPanel(){
       ${tplTab}
       <div class="tab" data-tab="style">
         <div class="sec"><div class="sh">판 템플릿</div>
-          <div class="seg" data-frame>${FRAMES.map(f => `<button data-v="${f[0]}" class="${(data.style.frame||'migdal')===f[0]?'on':''}">${f[1]}</button>`).join('')}</div>
-          <div class="help">템플릿마다 색·글꼴·이름·문구가 따로 저장돼요. 바꿨다가 돌아와도 그대로 있어요.</div>
-          <div class="btns"><button class="btn" id="framePushBtn">첫 화면·CHAT·NOVEL 모두 이 템플릿으로</button></div>
+          <div class="seg" data-frameseg>${FRAMES.map(f => `<button data-v="${f[0]}" class="${(data.style.frame||'migdal')===f[0]?'on':''}">${f[1]}</button>`).join('')}</div>
+          <div class="help">${MODE === 'home' ? '첫 화면의 판 템플릿이에요.' : '<b>지금 보고 있는 판</b>만 바뀌어요. 예전에 만든 판은 그대로 두고, 이 판에서 <b>+ 새 판</b>을 누르면 같은 템플릿으로 만들어져요.'}<br>템플릿마다 색·글꼴·이름·문구가 따로 저장돼요.</div>
+          ${MODE === 'home' ? '' : '<div class="btns"><button class="btn" id="frameAllBtn">이 페이지의 모든 판을 이 템플릿으로</button></div>'}
         </div>
         <div class="sec"><div class="sh">판</div>
           ${SEGS.map(s => `<div class="f"><span>${s[1]}</span><div class="seg" data-seg="${s[0]}">${s[2].map(o => `<button data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('')}
@@ -692,6 +699,7 @@ function buildPanel(){
       </div>
     </div>`;
   $('panel').querySelector('.tab').classList.add('on');
+  $('panel').dataset.pfr = data.style.frame || 'migdal';
   wirePanel();
 }
 
@@ -746,11 +754,8 @@ function wirePanel(){
     save(); applyStyle(); fillPanel();
     if(['indent','dropcap','showTag'].includes(k)) render();
   }));
-  P.querySelectorAll('[data-frame] button').forEach(b => b.onclick = () => setFrame(b.dataset.v));
-  $('framePushBtn').onclick = () => {
-    try{ ['home','chat','novel'].filter(m => m !== MODE).forEach(m => localStorage.setItem('migdal-bavel-framepush-' + m, data.style.frame)); toast('다른 페이지를 열면 이 템플릿으로 바뀌어요'); }
-    catch(e){ toast('이 브라우저에서는 보낼 수 없어요'); }
-  };
+  P.querySelectorAll('[data-frameseg] button').forEach(b => b.onclick = () => setFrame(b.dataset.v));
+  if($('frameAllBtn')) confirmBtn($('frameAllBtn'), '한 번 더 누르면 모든 판이 바뀌어요', () => setFrame(data.style.frame, true));
   P.querySelectorAll('[data-seg] button').forEach(b => b.onclick = () => {
     data.style[b.parentNode.dataset.seg] = b.dataset.v; save(); applyStyle(); fillPanel();
   });
@@ -1048,7 +1053,8 @@ function wireLive(){
   board.addEventListener('input', e => {
     const el = e.target; if(!isLbl(el)) return;
     const v = el.textContent, k = LBL[el.id];
-    if(el.id === 'hyb'){ const it = data.items[idx]; if(MODE === 'home' || !it) data.site.hybris = v; else if(data.lock.hybris) data.tpl.hybris = v; else it.hybris = v; }
+    if(el.id === 'tagLbl'){ const it = data.items[idx]; if(it){ if(data.style.frame === 'yahwa') it.act = v; else if(data.lock.tag) data.tpl.tag = v; else it.tag = v; } }
+    else if(el.id === 'hyb'){ const it = data.items[idx]; if(MODE === 'home' || !it) data.site.hybris = v; else if(data.lock.hybris) data.tpl.hybris = v; else it.hybris = v; }
     else if(k === 'left' || k === 'right'){ const arr = names(data.site[k]); arr[0] = v.trim(); data.site[k] = arr.join(', '); }
     else if(k) data.site[k] = v;
     save();
@@ -1088,7 +1094,7 @@ function applyTpl(t, asNew){
     const it = data.items[idx]; if(it){ Object.assign(it, clone(t.item)); if(!('html' in t.item) && 'log' in t.item) delete it.html; }
   }
   if(t.style){
-    const tf = t.style.frame || 'migdal'; if(tf !== data.style.frame) swapFrame(tf);
+    const tf = t.style.frame || 'migdal'; if(data.items[idx]) data.items[idx].frame = tf; if(tf !== data.style.frame) swapFrame(tf);
     data.style = Object.assign({}, defStyle(tf), clone(t.style)); data.style.frame = tf;
     buildPanel();
   }
@@ -1136,8 +1142,10 @@ function armed(btn, armText, fn){
   };
 }
 /* ------------------------------------------------------------------ 모아보기 (네모 칸 정렬) */
+let gridBusy = false;
 function openGrid(){
   if(MODE === 'home') return;
+  gridBusy = true;
   const keep = idx, [W,H] = SIZES[data.style.ratio], g = $('gridG');
   g.innerHTML = ''; g.style.setProperty('--ar', W + '/' + H);
   data.items.forEach((it, i) => {
@@ -1151,7 +1159,7 @@ function openGrid(){
     cell.firstChild.appendChild(cl); g.appendChild(cell);
   });
   const add = document.createElement('div'); add.className = 'gcell gadd'; add.innerHTML = `<div class="gthumb"><span>+ 새 판</span></div><div class="glab"><b>&nbsp;</b></div>`; g.appendChild(add);
-  idx = keep; render();
+  idx = keep; gridBusy = false; render();
   $('gridN').textContent = `${data.items.length}장`;
   $('gridv').classList.add('on'); scaleGrid();
 }
@@ -1179,13 +1187,16 @@ function wireGrid(){
   });
   window.addEventListener('resize', () => { if($('gridv').classList.contains('on')) scaleGrid(); });
 }
-function setFrame(f){
-  if(f === data.style.frame) return;
+function setFrame(f, all){
+  if(f === data.style.frame && !all) return;
   const tab = ($('panel').querySelector('.tabs button.on') || {}).dataset;
+  if(MODE !== 'home'){
+    (all ? data.items : [data.items[idx]]).forEach(it => { if(!it) return; it.frame = f; if(f === 'yahwa' && !it.act) it.act = 'i'; });
+  }
   swapFrame(f); save(); applyStyle(); render();
   buildPanel(); fillPanel();
   if(tab && tab.go){ const b = $('panel').querySelector(`.tabs [data-go="${tab.go}"]`); if(b) b.click(); }
-  toast((FRAMES.find(x => x[0] === f) || [,''])[1] + ' 템플릿으로 바꿨어요');
+  toast((all ? '모든 판을 ' : MODE === 'home' ? '' : '이 판을 ') + (FRAMES.find(x => x[0] === f) || [,''])[1] + ' 템플릿으로 바꿨어요');
 }
 function rerenderKeep(){ const y = idx; render(); idx = y; }
 function go(i){ if(i < 0 || i >= data.items.length) return; idx = i; render(); if($('panel').classList.contains('on')) fillPanel(); }
@@ -1194,6 +1205,7 @@ function move(dir){
   const a = data.items; [a[idx], a[j]] = [a[j], a[idx]]; idx = j; save(); render(); fillPanel();
 }
 function openPanel(v){
+  if(v && $('panel').dataset.pfr !== (data.style.frame || 'migdal')) buildPanel();
   $('panel').classList.toggle('on', v); $('panel').setAttribute('aria-hidden', String(!v));
   $('scrim').classList.toggle('on', v && !wide());
   if(v) fillPanel();
@@ -1202,6 +1214,7 @@ function openPanel(v){
 
 /* ------------------------------------------------------------------ boot */
 buildPage();
+ensureFrame();
 buildPanel();
 applyStyle();
 render();
